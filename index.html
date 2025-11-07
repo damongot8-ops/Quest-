@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: ใครคือเพื่อนแท้ของศุภณัฐ?</title>
+    <style>
+        /* CSS: Sporty Blue & Orange Theme */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f8ff; /* Light Blue BG */
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        #quiz-container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff8c00; /* Orange/Gold Accent */
+            border-bottom: 3px solid #1e90ff; /* Deep Blue Underline */
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+
+        .question-card {
+            background-color: #f7f7f7;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+        }
+
+        .question-card p {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #1e90ff; /* Deep Blue Question */
+            margin-bottom: 15px;
+        }
+
+        /* ปุ่มตัวเลือก */
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background-color: #e6e6fa; /* Lavender/Light Accent */
+            color: #333;
+            border: 2px solid #1e90ff;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option-btn:hover {
+            background-color: #1e90ff;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(30, 144, 255, 0.4);
+        }
+
+        .option-btn.selected {
+            background-color: #ff8c00;
+            color: white;
+            border-color: #ff8c00;
+        }
+
+        /* ปุ่มส่งคำตอบ */
+        #submit-btn {
+            background-color: #4CAF50; /* Green Submit */
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.4em;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+
+        #submit-btn:hover:not(:disabled) {
+            background-color: #45a049;
+        }
+
+        #submit-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        /* ส่วนแสดงผลลัพธ์ */
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: #fff0f5; /* Light Pink for Result */
+            display: none;
+        }
+
+        #score-percent {
+            font-size: 3em;
+            color: #ff8c00;
+            font-weight: 900;
+            margin: 10px 0;
+            text-shadow: 2px 2px #333;
+        }
+
+        #message {
+            font-size: 1.5em;
+            color: #1e90ff;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="quiz-container">
+        <h1>🔍 Quiz: ใครคือเพื่อนแท้ของศุภณัฐ?</h1>
+
+        <form id="quiz-form">
+            
+            <div class="question-card">
+                <p>1. สิ่งที่คุณไม่ควรทำกับศุภณัฐเด็ดขาดคืออะไร?</p>
+                <button type="button" class="option-btn" data-q="q1" data-answer="A">A. จับผมหรือศีรษะ</button>
+                <button type="button" class="option-btn" data-q="q1" data-answer="B">B. แซวเรื่องเกรด</button>
+                <button type="button" class="option-btn" data-q="q1" data-answer="C">C. ชวนไปกินบุฟเฟ่ต์</button>
+            </div>
+
+            <div class="question-card">
+                <p>2. ในช่วงเวลาว่าง ศุภณัฐมักจะเล่นเกมอะไร?</p>
+                <button type="button" class="option-btn" data-q="q2" data-answer="A">A. ROV: Arena of Valor</button>
+                <button type="button" class="option-btn" data-q="q2" data-answer="B">B. FIFA/FC Online (ฟีฟาย)</button>
+                <button type="button" class="option-btn" data-q="q2" data-answer="C">C. Genshin Impact</button>
+            </div>
+
+            <div class="question-card">
+                <p>3. กีฬาที่ศุภณัฐชอบเล่นหรือดูกที่สุดคือ?</p>
+                <button type="button" class="option-btn" data-q="q3" data-answer="A">A. ฟุตบอล</button>
+                <button type="button" class="option-btn" data-q="q3" data-answer="B">B. แบดมินตัน</button>
+                <button type="button" class="option-btn" data-q="q3" data-answer="C">C. บาสเกตบอล</button>
+            </div>
+            
+            <button type="button" id="submit-btn" disabled>ส่งคำตอบ</button>
+        </form>
+
+        <div id="result">
+            <h2>ผลลัพธ์ความสนิท!</h2>
+            <div id="score-percent">0%</div>
+            <div id="message"></div>
+        </div>
+    </div>
+
+    <script>
+        const correctAnswers = {
+            q1: 'A', // ไม่ชอบให้จับหน้า
+            q2: 'B', // ชอบเล่น FIFA/FC Online
+            q3: 'C'  // ชอบเล่นบาส
+        };
+        const totalQuestions = Object.keys(correctAnswers).length;
+        let userAnswers = {}; // เก็บคำตอบของผู้ใช้
+
+        const optionButtons = document.querySelectorAll('.option-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const resultDiv = document.getElementById('result');
+        const scorePercentDiv = document.getElementById('score-percent');
+        const messageDiv = document.getElementById('message');
+
+        // 1. ฟังก์ชันจัดการการเลือกคำตอบ
+        optionButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const questionId = this.dataset.q;
+                const selectedAnswer = this.dataset.answer;
+
+                // ล้างปุ่มที่เลือกเดิมในคำถามเดียวกัน
+                document.querySelectorAll(`.option-btn[data-q="${questionId}"]`).forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+
+                // ตั้งค่าปุ่มที่ถูกเลือกใหม่
+                this.classList.add('selected');
+                userAnswers[questionId] = selectedAnswer;
+
+                // ตรวจสอบว่าตอบครบทุกข้อแล้วหรือยัง
+                checkIfReadyToSubmit();
+            });
+        });
+
+        // 2. ฟังก์ชันตรวจสอบการตอบครบ
+        function checkIfReadyToSubmit() {
+            if (Object.keys(userAnswers).length === totalQuestions) {
+                submitBtn.disabled = false;
+            } else {
+                submitBtn.disabled = true;
+            }
+        }
+
+        // 3. ฟังก์ชันคำนวณคะแนนและแสดงผล
+        submitBtn.addEventListener('click', function() {
+            let correctCount = 0;
+            
+            // นับคะแนน
+            for (const q in correctAnswers) {
+                if (userAnswers[q] === correctAnswers[q]) {
+                    correctCount++;
+                }
+            }
+
+            // คำนวณเปอร์เซ็นต์
+            const scorePercentage = Math.round((correctCount / totalQuestions) * 100);
+            
+            // แสดงผลลัพธ์
+            scorePercentDiv.textContent = `${scorePercentage}%`;
+            
+            let message = "";
+            if (scorePercentage === 100) {
+                message = "🏆 เพื่อนแท้ระดับตำนาน! รู้จักศุภณัฐดีกว่าศุภณัฐเอง!";
+                scorePercentDiv.style.color = 'gold';
+            } else if (scorePercentage >= 66) { // 2 ใน 3
+                message = "👍 เพื่อนซี้ตัวจริง! สนิทกันมาก แต่ยังต้องแอบสังเกตอีกนิด!";
+                scorePercentDiv.style.color = '#4CAF50';
+            } else if (scorePercentage >= 33) { // 1 ใน 3
+                message = "🤔 เพื่อนร่วมห้อง/ร่วมงาน... ลองทำความรู้จักกันอีกหน่อยนะ!";
+                scorePercentDiv.style.color = '#ff8c00';
+            } else { // 0 ใน 3
+                message = "❌ ...คุณเป็นใคร? นี่อาจจะไม่ใช่เพื่อนศุภณัฐนะ! ไปศึกษามาใหม่!";
+                scorePercentDiv.style.color = '#d9534f';
+            }
+
+            messageDiv.textContent = message;
+            resultDiv.style.display = 'block';
+            
+            // ปิดการตอบคำถามซ้ำ
+            submitBtn.disabled = true;
+            optionButtons.forEach(btn => btn.disabled = true);
+        });
+
+        // ตั้งค่าเริ่มต้น: ปิดปุ่ม Submit ไว้ก่อน
+        window.onload = checkIfReadyToSubmit;
+    </script>
+</body>
+</html>
